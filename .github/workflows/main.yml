@@ -1,0 +1,26 @@
+name: Build Unsigned IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Archive
+        working-directory: ios
+        run: |
+          if ls *.xcworkspace 1> /dev/null 2>&1; then
+            WS=$(ls *.xcworkspace | head -n 1)
+            SCHEME="${WS%.xcworkspace}"
+            xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+          else
+            PROJ=$(ls *.xcodeproj | head -n 1)
+            SCHEME="${PROJ%.xcodeproj}"
+            xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+          fi
+          mkdir -p Payload
+          cp -r build/App.xcarchive/Products/Applications/*.app Payload/
+          zip -r ../OpenPocketCine.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenPocketCine-IPA
+          path: OpenPocketCine.ipa
