@@ -29,7 +29,9 @@ jobs:
           fi
 
       - name: Check out pinned OpenCine next to the repository
-        run: scripts/checkout-opencine.sh
+        run: |
+          scripts/checkout-opencine.sh
+          python3 tools/apply-opencine-sideload-wifi.py ../OpenCine
 
       - name: Generate Xcode project
         run: |
