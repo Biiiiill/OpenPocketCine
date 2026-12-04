@@ -36,7 +36,7 @@ extension AppModel: HeadTrackHost {
             mapping: .init(
                 invertPan: virtualJoystickInvertPan,
                 invertTilt: virtualJoystickInvertTilt,
-                deadzonePercent: 0,
+                deadzone: 0,
                 curve: virtualJoystickResponseCurve))
     }
     func endHeadTrackStick() {
