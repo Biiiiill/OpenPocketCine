@@ -674,6 +674,9 @@ final class CameraSession {
     /// (saved-camera reconnect). Does not stop the scan before GATT connect — iOS needs the
     /// next advertisement to finish the link.
     func startScan(reconnect id: UUID?) {
+        if id == nil, case .live = phase, !sessionRecovery.isRecovering {
+            return
+        }
         if id != nil, !holdsMonitor {
             controlBinding.beginConnection()
             cameraReportedCapture = CameraStatus()
@@ -716,13 +719,14 @@ final class CameraSession {
         }
     }
 
-    /// Discovery stops only while nothing connects: a scan that finds the camera to connect keeps
-    /// running, and a connect in flight is never touched.
+    /// Discovery stops once a connection is live or idle; an active connect or pending reconnect keeps
+    /// its scan until GATT finishes.
     func stopScan() {
-        guard !connectionRun.isRunning, reconnectTarget == nil, phase == .scanning || phase == .idle else {
+        guard !connectionRun.isRunning, reconnectTarget == nil else {
             return
         }
         scanTask?.cancel()
+        scanTask = nil
         ble.stopScan()
         if phase == .scanning { phase = .idle }
     }
@@ -1148,6 +1152,9 @@ final class CameraSession {
             if let peers = connectionNativePeers { peers.registered(endpoint, attempt); return }
         #endif
         phase = .live
+        scanTask?.cancel()
+        scanTask = nil
+        ble.stopScan()
         guard attempt.isCurrent, datalink === endpoint else { return }
         applyLinkPresentation()
         guard attempt.isCurrent, datalink === endpoint else { return }

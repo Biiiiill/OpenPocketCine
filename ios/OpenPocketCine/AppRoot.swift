@@ -704,6 +704,7 @@ final class AppModel {
     }
 
     func noteBecameLive() {
+        session.stopScan()
         operatorSession.synchronize(source: shell.monitor?.id)
         captureSheet = nil
         if shareThisFeed { startRelayHost() }

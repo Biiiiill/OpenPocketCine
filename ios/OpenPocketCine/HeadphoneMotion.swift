@@ -29,6 +29,24 @@ extension AppModel: HeadTrackHost {
         session.gimbal.updateNativeHeadTrack(target: target, token: token)
     }
     func endNativeHeadTrack(token: UInt64) { session.gimbal.endNativeHeadTrack(token: token) }
+    func updateHeadTrackStick(x: Double, y: Double) {
+        session.gimbal.updateStick(
+            x: x, y: y, sensitivity: gimbalStickSensitivity,
+            assistMirror: assist.mirrorsHorizontally,
+            mapping: .init(
+                invertPan: virtualJoystickInvertPan,
+                invertTilt: virtualJoystickInvertTilt,
+                deadzonePercent: 0,
+                curve: virtualJoystickResponseCurve))
+    }
+    func endHeadTrackStick() {
+        if !gimbalAnalogHeld {
+            session.gimbal.endStick()
+        }
+    }
+    func recenterHeadTrackGimbal() {
+        session.gimbal.recenter()
+    }
     /// FPV, Direction Lock or a pose past the reach: tracking stops with the note.
     var headTrackStop: HeadTrackStop? { session.gimbal.headTrackStop }
 }
